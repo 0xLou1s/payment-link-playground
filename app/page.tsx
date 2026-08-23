@@ -1,69 +1,70 @@
 import Image from "next/image";
+import Link from "next/link";
 
-export default function Home() {
+import { formatMoney } from "@/lib/format";
+import { listPaymentLinks } from "@/lib/payment-links";
+
+export default async function Home() {
+  const links = await listPaymentLinks();
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <main className="flex min-h-dvh items-center justify-center px-4 py-10 sm:py-16">
+      <div className="w-full max-w-[420px]">
+        <div className="animate-card-in border border-[var(--line)] bg-[var(--surface)]">
+          <div className="border-b border-[var(--line)] px-6 py-5 sm:px-8">
+            <h1 className="text-[15px] font-semibold tracking-tight text-[var(--ink)]">
+              Payment Link Playground
+            </h1>
+            <p className="mt-1 text-[13px] leading-relaxed text-[var(--ink-muted)]">
+              Server-rendered checkout. Open one and view source &mdash; the
+              merchant and order details are already in the HTML.
+            </p>
+          </div>
+
+          <ul className="divide-y divide-[var(--line)]">
+            {links.map((link) => (
+              <li key={link.id}>
+                <Link
+                  href={`/pay/${link.id}`}
+                  className="flex items-center gap-3 px-6 py-4 transition-colors duration-150 hover:bg-[var(--surface-muted)] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--line-strong)] sm:px-8"
+                >
+                  <Image
+                    src={link.merchant.logo}
+                    alt=""
+                    width={36}
+                    height={36}
+                    className="size-9 shrink-0 border border-[var(--line)]"
+                  />
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-[14px] text-[var(--ink)]">
+                      {link.merchant.name}
+                    </span>
+                    <span className="block truncate font-mono text-[11px] text-[var(--ink-faint)]">
+                      /pay/{link.id}
+                    </span>
+                  </span>
+                  <span className="shrink-0 text-[14px] font-medium tabular-nums text-[var(--ink)]">
+                    {formatMoney(link.order.subtotal, link.order.currency)}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+
+          <div className="border-t border-[var(--line)] px-6 py-4 sm:px-8">
+            <p className="text-[12px] text-[var(--ink-faint)]">
+              Unknown tokens such as{" "}
+              <Link
+                href="/pay/pl_missing"
+                className="font-mono text-[var(--ink-muted)] underline underline-offset-2 hover:text-[var(--ink)]"
+              >
+                /pay/pl_missing
+              </Link>{" "}
+              return a real 404.
+            </p>
+          </div>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+      </div>
+    </main>
   );
 }
